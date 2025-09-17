@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Name Password Generator </title>
+    <style>
+        /* Theme variables */
+        :root {
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --input-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --button-bg: #4299e1;
+            --button-hover: #3182ce;
+            --button-text: #ffffff;
+            --meter-bg: #edf2f7;
+            --saved-item-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark theme variables */
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --text-color: #f7fafc;
+            --text-muted: #a0aec0;
+            --input-bg: #4a5568;
+            --border-color: #4a5568;
+            --button-bg: #4299e1;
+            --button-hover: #3182ce;
+            --button-text: #ffffff;
+            --meter-bg: #2d3748;
+            --saved-item-bg: #3a4a63;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Global styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-color);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        /* Theme toggle switch */
+        .theme-switch {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--card-bg);
+            padding: 0.5rem;
+            border-radius: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-switch span {
+            font-size: 1.2rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--meter-bg);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--button-bg);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Form group */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* Checkbox group */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Input styles */
+        input[type="number"] {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 0.5rem;
+            border-radius: 6px;
+            width: 80px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--button-bg);
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--button-bg);
+        }
+
+        /* Button styles */
+        button {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Password strength indicator styles */
+        .strength-meter {
+            height: 8px;
+            background: var(--meter-bg);
+            border-radius: 4px;
+            margin: 1rem 0;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .strength-meter div {
+            height: 100%;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .weak { background-color: #f56565; width: 33%; }
+        .medium { background-color: #ecc94b; width: 66%; }
+        .strong { background-color: #48bb78; width: 100%; }
+        
+        /* Result section */
+        .result-section {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: var(--meter-bg);
+            border-radius: var(--card-radius);
+        }
+
+        /* Saved passwords styles */
+        .saved-passwords {
+            margin-top: 2rem;
+        }
+
+        .password-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .password-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--saved-item-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .password-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .password-text {
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .button-group button {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Messages */
+        .message {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+<script>
+     function generatePassword(length,includeLowercase,includeUppercase,includeNumbers,includeSymbols){
+        const lowercaseChars = "abcdefghijklmnopqrstuvwxyz";
+        const uppercaseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; // Fixed typo: was 'uppercasesChars'
+        const numberChars = "0123456789";
+        const symbolChars = "!@#$%^&*()_+"; // Fixed: symbols must be in quotes to form a string
+
+        // TODO: Implement password generation logic here
+        let allowedChars = '';
+        let password = '';
+         
+        allowedChars += includeLowercase ? lowercaseChars : '';
+        allowedChars += includeUppercase ? uppercaseChars : '';
+        allowedChars += includeNumbers ? numberChars : '';
+        allowedChars += includeSymbols ? symbolChars : '';
+
+        console.log(allowedChars);
+
+        if(length<=0){
+            return 'password length must be greater than 0';
+        }
+        if(allowedChars.length === 0){
+            return 'Please select at least one character type.';
+        }
+        for(let i = 0; i < length; i++){
+            const randomIndex = Math.floor(Math.random()*allowedChars.length);
+            password += allowedChars[randomIndex];
+        }
+        return password;
+
+    }
+
+    const passwordLength =12;
+    const includeLowercase =true;
+    const includeUppercase =true;
+    const includeNumbers =true;
+    const includeSymbols=true;
+
+    const password = generatePassword(passwordLength,
+    includeLowercase,
+    includeUppercase,
+    includeNumbers,
+    includeSymbols);
+
+    console.log(`Generated password:${password}`);
+</script>
+<script>
+    // Function to check password strength with comments
+        // Function to manage saved passwords in localStorage
+    function getSavedPasswords() {
+        // Get saved passwords from localStorage or initialize empty array
+        const saved = localStorage.getItem('savedPasswords');
+        return saved ? JSON.parse(saved) : [];
+    }
+
+    // Save passwords to localStorage
+    function savePasswords(passwords) {
+        localStorage.setItem('savedPasswords', JSON.stringify(passwords));
+    }
+
+    // Add a new password to saved list
+    function saveCurrentPassword() {
+        const currentPassword = document.getElementById('passwordResult').textContent;
+        
+        // Validate password before saving
+        if (!currentPassword || 
+            currentPassword.startsWith('Please') || 
+            currentPassword.startsWith('password length')) {
+            document.getElementById('saveMsg').textContent = 'No valid password to save!';
+            setTimeout(() => { document.getElementById('saveMsg').textContent = ''; }, 1500);
+            return;
+        }
+
+        // Get current saved passwords and add new one
+        const passwords = getSavedPasswords();
+        if (passwords.includes(currentPassword)) {
+            document.getElementById('saveMsg').textContent = 'Password already saved!';
+            setTimeout(() => { document.getElementById('saveMsg').textContent = ''; }, 1500);
+            return;
+        }
+        
+        // Add new password and update storage
+        passwords.push(currentPassword);
+        savePasswords(passwords);
+        
+        // Show success message and update display
+        document.getElementById('saveMsg').textContent = 'Password saved!';
+        setTimeout(() => { document.getElementById('saveMsg').textContent = ''; }, 1500);
+        displaySavedPasswords();
+    }
+
+    // Display saved passwords in the UI
+    function displaySavedPasswords() {
+        const passwords = getSavedPasswords();
+        const listElement = document.getElementById('savedPasswordsList');
+        listElement.innerHTML = ''; // Clear current list
+
+        passwords.forEach((password, index) => {
+            const item = document.createElement('div');
+            item.className = 'password-item';
+            
+            // Create password text (first 6 chars + ...)
+            const passwordText = document.createElement('span');
+            passwordText.textContent = password.substring(0, 6) + '...';
+            item.appendChild(passwordText);
+            
+            // Create action buttons container
+            const actions = document.createElement('div');
+            
+            // Copy button
+            const copyBtn = document.createElement('button');
+            copyBtn.textContent = 'Copy';
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(password).then(() => {
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+                });
+            };
+            actions.appendChild(copyBtn);
+            
+            // Delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => {
+                passwords.splice(index, 1);
+                savePasswords(passwords);
+                displaySavedPasswords();
+            };
+            actions.appendChild(deleteBtn);
+            
+            item.appendChild(actions);
+            listElement.appendChild(item);
+        });
+    }
+
+    // Initialize saved passwords display and theme on page load
+    window.addEventListener('load', () => {
+        displaySavedPasswords();
+        initializeTheme();
+    });
+
+    // Theme management functions
+    function initializeTheme() {
+        // Get saved theme preference or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeToggle').checked = savedTheme === 'dark';
+    }
+
+    function toggleTheme() {
+        // Get current theme and switch to opposite
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        // Update theme
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    }
+
+function checkPasswordStrength(password) {
+        // Initialize score for password strength
+        let score = 0;
+        
+        // Check password length (8+ for basic security, 12+ for better security)
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        
+        // Check for different character types using regex
+        if (/[a-z]/.test(password)) score++; // lowercase letters
+        if (/[A-Z]/.test(password)) score++; // uppercase letters
+        if (/[0-9]/.test(password)) score++; // numbers
+        if (/[^A-Za-z0-9]/.test(password)) score++; // special characters
+        
+        // Return strength category based on score
+        if (score >= 5) return 'strong';    // 5+ criteria met = strong
+        if (score >= 3) return 'medium';    // 3-4 criteria met = medium
+        return 'weak';                      // 0-2 criteria met = weak
+    }
+
+    // Function to update the strength indicator UI
+    function updateStrengthIndicator(password) {
+        const strength = checkPasswordStrength(password);
+        const indicator = document.getElementById('strengthIndicator');
+        const strengthText = document.getElementById('strengthText');
+        
+        // Update the visual indicator class
+        indicator.className = strength;
+        
+        // Update text description with helpful feedback
+        const descriptions = {
+            weak: 'Weak: Add more character types and length',
+            medium: 'Medium: Good, but could be stronger',
+            strong: 'Strong: Excellent password!'
+        };
+        strengthText.textContent = descriptions[strength];
+    }
+</script>
+</head>
+<body>
+<div class="theme-switch">
+    <span>🌞</span>
+    <label class="switch">
+        <input type="checkbox" id="themeToggle" onclick="toggleTheme()">
+        <span class="slider"></span>
+    </label>
+    <span>🌙</span>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>Random Password Generator</h2>
+        
+        <div class="form-group">
+            <label for="passwordLength">Password Length:</label>
+            <input type="number" id="passwordLength" min="4" max="64" value="12">
+        </div>
+
+        <div class="form-group">
+            <label>Character Types:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="includeLowercase" checked> Lowercase (a-z)</label>
+                <label><input type="checkbox" id="includeUppercase" checked> Uppercase (A-Z)</label>
+                <label><input type="checkbox" id="includeNumbers" checked> Numbers (0-9)</label>
+                <label><input type="checkbox" id="includeSymbols" checked> Symbols (!@#$)</label>
+            </div>
+        </div>
+
+        <button onclick="onGeneratePassword()">Generate Password</button>
+
+        <div class="result-section">
+            <div id="passwordResult" style="font-family: monospace; font-size: 1.25rem; word-break: break-all;"></div>
+            <div class="strength-meter">
+                <div id="strengthIndicator"></div>
+            </div>
+            <div id="strengthText" class="message"></div>
+        </div>
+
+        <div class="button-group">
+            <button id="copyBtn" onclick="copyPassword()">
+                <span>Copy to Clipboard</span>
+            </button>
+            <button onclick="saveCurrentPassword()">Save Password</button>
+        </div>
+        <span id="copyMsg" class="message"></span>
+        <span id="saveMsg" class="message"></span>
+    </div>
+
+    <div class="card saved-passwords">
+        <h3>Saved Passwords</h3>
+        <div id="savedPasswordsList" class="password-list"></div>
+    </div>
+</div><script>
+// Copy the generated password to clipboard
+function copyPassword() {
+    const password = document.getElementById('passwordResult').textContent;
+    if (!password || password.startsWith('Please') || password.startsWith('password length')) {
+        // Do not copy if no valid password is shown
+        document.getElementById('copyMsg').textContent = 'Nothing to copy!';
+        setTimeout(() => { document.getElementById('copyMsg').textContent = ''; }, 1500);
+        return;
+    }
+    // Use Clipboard API to copy
+    navigator.clipboard.writeText(password).then(function() {
+        document.getElementById('copyMsg').textContent = 'Copied!';
+        setTimeout(() => { document.getElementById('copyMsg').textContent = ''; }, 1500);
+    }, function() {
+        document.getElementById('copyMsg').textContent = 'Copy failed!';
+    });
+}
+// Function to check password strength
+function checkPasswordStrength(password) {
+    // Initialize score
+    let score = 0;
+    
+    // Check password length
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    
+    // Check for different character types
+    if (/[a-z]/.test(password)) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+    
+    // Return strength based on score
+    if (score >= 5) return 'strong';
+    if (score >= 3) return 'medium';
+    return 'weak';
+}
+
+// Function to update strength indicator
+function updateStrengthIndicator(password) {
+    const strength = checkPasswordStrength(password);
+    const indicator = document.getElementById('strengthIndicator');
+    const strengthText = document.getElementById('strengthText');
+    
+    // Update indicator
+    indicator.className = strength;
+    
+    // Update text description
+    const descriptions = {
+        weak: 'Weak: Add more character types and length',
+        medium: 'Medium: Good, but could be stronger',
+        strong: 'Strong: Excellent password!'
+    };
+    strengthText.textContent = descriptions[strength];
+}
+
+// Generate password using user-selected options
+function onGeneratePassword() {
+    // Get password length from input
+    const length = parseInt(document.getElementById('passwordLength').value, 10);
+    // Get character options from checkboxes
+    const includeLowercase = document.getElementById('includeLowercase').checked;
+    const includeUppercase = document.getElementById('includeUppercase').checked;
+    const includeNumbers = document.getElementById('includeNumbers').checked;
+    const includeSymbols = document.getElementById('includeSymbols').checked;
+    // Generate password with selected options
+    const password = generatePassword(length, includeLowercase, includeUppercase, includeNumbers, includeSymbols);
+    // Display generated password
+    document.getElementById('passwordResult').textContent = password;
+    // Update strength indicator if password is valid
+    if (!password.startsWith('Please') && !password.startsWith('password length')) {
+        updateStrengthIndicator(password);
+    }
+}
+</script>
+</body>
+</html>
